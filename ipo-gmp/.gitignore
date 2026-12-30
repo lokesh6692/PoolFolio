@@ -1,0 +1,10 @@
+.venv/
+.env
+data/
+models/
+__pycache__/
+*.bak
+__pycache__/
+*.bak
+__pycache__/
+*.bak
