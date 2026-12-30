@@ -15,6 +15,7 @@ import {
   ValuationSnapshotRequest,
   ValuationSnapshotResponse,
 } from '@/types/api';
+import { IpoChatRequest, IpoChatResponse } from '@/types/ipoAssistant';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
 
@@ -191,6 +192,14 @@ export const api = {
       request<PortfolioSummaryResponse>('/portfolio/summary'),
   },
 
+  // IPO assistant (Python ipo-gmp service, reached through the Spring Boot backend)
+  ipoAssistant: {
+    chat: (data: IpoChatRequest) =>
+      request<IpoChatResponse>('/ipo-assistant/chat', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+  },
   // Valuations
   valuations: {
     createSnapshot: (data: ValuationSnapshotRequest) =>

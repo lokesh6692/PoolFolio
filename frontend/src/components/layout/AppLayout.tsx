@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { Navbar } from './Navbar';
 import { Loader2 } from 'lucide-react';
+import { IpoAssistantWidget } from '@/components/ipo-assistant/IpoAssistantWidget';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, token, isLoading } = useAuth();
@@ -40,6 +41,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <footer className="border-t border-slate-800/60 py-6 text-center text-xs text-slate-500">
         <p>PoolFolio — Collaborative Investment Portfolio & NAV-Unit P&L Engine</p>
       </footer>
+      <IpoAssistantWidget />
     </div>
   );
 }
