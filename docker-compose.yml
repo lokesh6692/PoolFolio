@@ -1,33 +1,49 @@
+name: poolfolio
+
 services:
   postgres:
-    image: postgres:16
-    container_name: poolfolio-postgres
-    restart: unless-stopped
+    image: postgres:16-alpine
     environment:
-      POSTGRES_DB: poolfolio_db
-      POSTGRES_USER: poolfolio
-      POSTGRES_PASSWORD: poolfolio_local_pw
+      POSTGRES_DB: ${POSTGRES_DB:-poolfolio_db}
+      POSTGRES_USER: ${POSTGRES_USER:-poolfolio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-poolfolio_local_pw}
     ports:
       - "5433:5432"
     volumes:
-      - poolfolio_pg_data:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U poolfolio -d poolfolio_db"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 12
 
-  redis:
-    image: redis:7
-    container_name: poolfolio-redis
-    restart: unless-stopped
+  backend:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-poolfolio_db}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-poolfolio}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-poolfolio_local_pw}
+      # Local development default only. Set JWT_SECRET in a .env file for anything shared or deployed.
+      APP_JWT_SECRET: ${JWT_SECRET:-poolfolio-local-dev-secret-only-poolfolio-local-dev-secret-only-0123456789abcdef-0123456789abcdef}
+      # Optional IPO assistant service, run separately on the host (port 8000).
+      IPO_ASSISTANT_BASE_URL: ${IPO_ASSISTANT_BASE_URL:-http://host.docker.internal:8000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - "6379:6379"
-    volumes:
-      - poolfolio_redis_data:/data
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8080
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
 
 volumes:
-  poolfolio_pg_data:
-  poolfolio_redis_data:
-
-name: poolfolio
+  pgdata:
